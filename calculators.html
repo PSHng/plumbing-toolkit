@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Plumber — Toronto Plumbing &amp; Hydronic Field Calculators</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --border: #334155;
+      --fg: #f8fafc; --muted: #94a3b8; --primary: #38bdf8; --primary-fg: #082f49;
+      --success: #4ade80; --warning: #fbbf24; --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9; --surface: #e2e8f0; --card: #ffffff; --border: #cbd5e1;
+        --fg: #0f172a; --muted: #475569; --primary: #0284c7; --primary-fg: #ffffff;
+        --success: #15803d; --warning: #b45309; --error: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); }
+    h1 { margin: 4px 0; font-size: 26px; }
+    .sub { margin: 0; font-size: 14px; color: var(--muted); }
+    .nav { display: flex; gap: 8px; }
+    .btn { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { margin: 0; font-size: 17px; }
+    .card p.hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select { padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; width: 100%; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .out { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; }
+    .out strong { font-size: 15px; }
+    .ok { color: var(--success); font-weight: 700; }
+    .warn { color: var(--warning); font-weight: 700; }
+    .err { color: var(--error); font-weight: 700; }
+    footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Toronto / GTA · Master Plumber Engineering Toolkit</div>
+        <h1>Plumbing, Hydronic &amp; Estimating Calculators</h1>
+        <p class="sub">OBC 2024 Part 7 · CDA Copper Velocity · Dan Holohan Hydronics · Ontario 13% HST &amp; 10% Holdback</p>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="./index.html">🔧 Cartridge Encyclopedia</a>
+        <a class="btn primary" href="./calculators.html">📐 Field Calculators</a>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <!-- 1. Copper Velocity & Hazen-Williams -->
+      <section class="card">
+        <h2>1. Copper Velocity &amp; Erosion-Corrosion Checker</h2>
+        <p class="hint">Checks flow velocity against Copper Development Association (CDA) limits to prevent condo hot-riser pinhole leaks.</p>
+        <div class="row2">
+          <div class="field">
+            <label>Copper Type &amp; NPS</label>
+            <select id="copSize">
+              <option value="0.545">1/2" Type L (ID 0.545")</option>
+              <option value="0.785" selected>3/4" Type L (ID 0.785")</option>
+              <option value="1.025">1" Type L (ID 1.025")</option>
+              <option value="1.265">1-1/4" Type L (ID 1.265")</option>
+              <option value="1.505">1-1/2" Type L (ID 1.505")</option>
+              <option value="1.985">2" Type L (ID 1.985")</option>
+              <option value="2.465">2-1/2" Type L (ID 2.465")</option>
+              <option value="2.945">3" Type L (ID 2.945")</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Flow Rate (US GPM)</label>
+            <input id="copGpm" type="number" step="0.5" value="8" min="0.5" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Service Type</label>
+          <select id="copSvc">
+            <option value="cold">Domestic Cold Water (Max 8.0 ft/s)</option>
+            <option value="hot140" selected>Domestic Hot ≤ 140°F / 60°C (Max 5.0 ft/s)</option>
+            <option value="recirc">DHW Recirculation Loop (Max 3.5 ft/s)</option>
+            <option value="hotOver">Hot Water &gt; 140°F (Max 3.0 ft/s)</option>
+          </select>
+        </div>
+        <div id="copOut" class="out"></div>
+      </section>
+
+      <!-- 2. Hydronics & High-Rise Fill Pressure -->
+      <section class="card">
+        <h2>2. Hydronic Boiler GPM &amp; High-Rise Fill Pressure</h2>
+        <p class="hint">Calculates required circulator GPM (BTU / 500×ΔT) and cold boiler fill pressure (0.433 psi/ft + 4 psi at top floor).</p>
+        <div class="row2">
+          <div class="field">
+            <label>Heat Load (BTU/hr)</label>
+            <input id="hydBtu" type="number" step="5000" value="100000" />
+          </div>
+          <div class="field">
+            <label>Design ΔT (°F)</label>
+            <input id="hydDt" type="number" step="5" value="20" />
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Fluid Type</label>
+            <select id="hydFluid">
+              <option value="500" selected>Water (Factor 500)</option>
+              <option value="465">30% Glycol (Factor 465)</option>
+              <option value="435">50% Glycol (Factor 435)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Building Height Above Boiler (ft)</label>
+            <input id="hydHeight" type="number" step="5" value="30" />
+          </div>
+        </div>
+        <div id="hydOut" class="out"></div>
+      </section>
+
+      <!-- 3. Drain Slope & IPEX PVC Expansion -->
+      <section class="card">
+        <h2>3. Drain Grade, Toronto Roof Drain &amp; PVC Expansion</h2>
+        <p class="hint">Calculates OBC Part 7 drain drop, Toronto 100 mm/hr (25 mm/15 min) storm leader load, and System 15/XFR expansion.</p>
+        <div class="row2">
+          <div class="field">
+            <label>Drain Run Length (ft)</label>
+            <input id="drLen" type="number" value="40" />
+          </div>
+          <div class="field">
+            <label>Slope Grade</label>
+            <select id="drSlope">
+              <option value="0.25" selected>2% (1/4" per ft — ≤ 3" Pipe)</option>
+              <option value="0.125">1% (1/8" per ft — ≥ 4" Pipe)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Roof Area (sq ft — Toronto 100 mm/hr)</label>
+            <input id="drRoof" type="number" step="250" value="4000" />
+          </div>
+          <div class="field">
+            <label>PVC Temp Swing ΔT (°C)</label>
+            <input id="drTemp" type="number" value="30" />
+          </div>
+        </div>
+        <div id="drOut" class="out"></div>
+      </section>
+
+      <!-- 4. Gross Margin, 13% HST & 10% Holdback Bid Calculator -->
+      <section class="card">
+        <h2>4. Gross Margin, 13% HST &amp; 10% Holdback Bid Calc</h2>
+        <p class="hint">Prices jobs by true Gross Margin (never markup confusion), verifies 13% Ontario HST, and shows Construction Act 10% holdback.</p>
+        <div class="row2">
+          <div class="field">
+            <label>Direct Burdened Labour ($ CAD)</label>
+            <input id="bidLab" type="number" step="50" value="1800" />
+          </div>
+          <div class="field">
+            <label>Wholesale Materials &amp; Equip ($ CAD)</label>
+            <input id="bidMat" type="number" step="50" value="950" />
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Target Gross Margin (%)</label>
+            <input id="bidMargin" type="number" step="1" value="45" min="5" max="85" />
+          </div>
+          <div class="field">
+            <label>Condo Capital 10% Holdback?</label>
+            <select id="bidHold">
+              <option value="no" selected>No (Standard Service / Invoice)</option>
+              <option value="yes">Yes (Ontario Construction Act 10%)</option>
+            </select>
+          </div>
+        </div>
+        <div id="bidOut" class="out"></div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>Master Plumber Engineering Note:</strong> Always verify final commercial/high-rise sizing against OBC 2024 Part 7 (O. Reg. 163/24) and municipal Toronto/GTA bylaws.
+    </footer>
+  </div>
+
+  <script>
+    function calcCopper() {
+      const id = parseFloat(document.getElementById("copSize").value);
+      const gpm = parseFloat(document.getElementById("copGpm").value) || 0;
+      const svc = document.getElementById("copSvc").value;
+      const vel = (0.4085 * gpm) / (id * id);
+      // Hazen-Williams psi loss per 100 ft (C=130 for copper)
+      const headFtPer100 = 1046 * Math.pow(gpm / 130, 1.852) * Math.pow(id, -4.87);
+      const psiPer100 = headFtPer100 * 0.433;
+      const limits = { cold: 8.0, hot140: 5.0, recirc: 3.5, hotOver: 3.0 };
+      const maxV = limits[svc];
+      let status = `<span class="ok">✓ SAFE (Within CDA ${maxV} ft/s limit)</span>`;
+      if (vel > maxV * 1.15) status = `<span class="err">⚠ EROSION-CORROSION RISK (Exceeds ${maxV} ft/s — upsize pipe!)</span>`;
+      else if (vel > maxV) status = `<span class="warn">⚠ BORDERLINE (Slightly above ${maxV} ft/s CDA limit)</span>`;
+      document.getElementById("copOut").innerHTML = `
+        <div>Velocity: <strong>${vel.toFixed(2)} ft/s</strong></div>
+        <div>Friction Loss: <strong>${psiPer100.toFixed(2)} psi / 100 ft</strong> (${headFtPer100.toFixed(2)} ft head)</div>
+        <div>${status}</div>
+      `;
+    }
+
+    function calcHyd() {
+      const btu = parseFloat(document.getElementById("hydBtu").value) || 0;
+      const dt = parseFloat(document.getElementById("hydDt").value) || 20;
+      const factor = parseFloat(document.getElementById("hydFluid").value) || 500;
+      const h = parseFloat(document.getElementById("hydHeight").value) || 0;
+      const gpm = btu / (factor * dt);
+      const fillPsi = Math.max(12, h * 0.433 + 4);
+      let pipe = '3/4" Copper (≤ 4 GPM)';
+      if (gpm > 22) pipe = '2" Copper';
+      else if (gpm > 14) pipe = '1-1/2" Copper';
+      else if (gpm > 8) pipe = '1-1/4" Copper';
+      else if (gpm > 4) pipe = '1" Copper';
+      document.getElementById("hydOut").innerHTML = `
+        <div>Required Flow: <strong>${gpm.toFixed(2)} GPM</strong></div>
+        <div>Recommended Main Size: <strong>${pipe}</strong></div>
+        <div>Min Cold Fill Pressure: <strong>${fillPsi.toFixed(1)} psi</strong> ${fillPsi >= 26 ? '<span class="err">(Check 30 psi boiler relief!)</span>' : '<span class="ok">(Safe below 30 psi relief)</span>'}</div>
+      `;
+    }
+
+    function calcDrain() {
+      const len = parseFloat(document.getElementById("drLen").value) || 0;
+      const slope = parseFloat(document.getElementById("drSlope").value) || 0.25;
+      const roofSqFt = parseFloat(document.getElementById("drRoof").value) || 0;
+      const dT = parseFloat(document.getElementById("drTemp").value) || 0;
+      const dropIn = len * slope;
+      const roofSqM = roofSqFt * 0.092903;
+      const hydLoadL = roofSqM * 25; // Toronto 15-min rainfall = 25 mm
+      let leader = '3" Vertical Leader';
+      if (hydLoadL > 5430) leader = '6" Vertical Leader';
+      else if (hydLoadL > 2170) leader = '5" Vertical Leader';
+      else if (hydLoadL > 1100) leader = '4" Vertical Leader';
+      const lenM = len * 0.3048;
+      const expMm = lenM * 0.54 * (dT / 10);
+      document.getElementById("drOut").innerHTML = `
+        <div>Total Pipe Drop: <strong>${dropIn.toFixed(2)}"</strong> (${(dropIn * 25.4).toFixed(0)} mm)</div>
+        <div>Toronto Storm Load: <strong>${hydLoadL.toFixed(0)} L</strong> → Est. <strong>${leader}</strong></div>
+        <div>System 15/XFR PVC Expansion: <strong>${expMm.toFixed(1)} mm</strong> (${(expMm / 25.4).toFixed(2)}")</div>
+      `;
+    }
+
+    function calcBid() {
+      const lab = parseFloat(document.getElementById("bidLab").value) || 0;
+      const mat = parseFloat(document.getElementById("bidMat").value) || 0;
+      const gm = Math.min(85, Math.max(5, parseFloat(document.getElementById("bidMargin").value) || 45));
+      const hold = document.getElementById("bidHold").value === "yes";
+      const cost = lab + mat;
+      const subtotal = cost / (1 - gm / 100);
+      const markupPct = cost > 0 ? ((subtotal - cost) / cost) * 100 : 0;
+      const hst = subtotal * 0.13;
+      const total = subtotal + hst;
+      const holdback = hold ? subtotal * 0.10 : 0;
+      const netDue = total - holdback;
+      document.getElementById("bidOut").innerHTML = `
+        <div>Pre-Tax Bid Subtotal: <strong>$${subtotal.toFixed(2)}</strong> <span style="font-size:12px;color:var(--muted);">(${markupPct.toFixed(1)}% markup on $${cost.toFixed(0)} cost)</span></div>
+        <div>Ontario HST (13%): <strong>$${hst.toFixed(2)}</strong> · Gross Profit: <span class="ok">$${(subtotal - cost).toFixed(2)}</span></div>
+        <div>Total Invoice: <strong>$${total.toFixed(2)} CAD</strong></div>
+        ${hold ? `<div>10% Statutory Holdback: <span class="warn">-$${holdback.toFixed(2)}</span> → Net Progress Payment: <strong>$${netDue.toFixed(2)}</strong></div>` : ""}
+      `;
+    }
+
+    ["copSize","copGpm","copSvc"].forEach(id => document.getElementById(id).addEventListener("input", calcCopper));
+    ["hydBtu","hydDt","hydFluid","hydHeight"].forEach(id => document.getElementById(id).addEventListener("input", calcHyd));
+    ["drLen","drSlope","drRoof","drTemp"].forEach(id => document.getElementById(id).addEventListener("input", calcDrain));
+    ["bidLab","bidMat","bidMargin","bidHold"].forEach(id => document.getElementById(id).addEventListener("input", calcBid));
+
+    calcCopper(); calcHyd(); calcDrain(); calcBid();
+  </script>
+</body>
+</html>
