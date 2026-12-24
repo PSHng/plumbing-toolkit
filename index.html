@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Cartridge &amp; Valve Encyclopedia</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --border: #334155;
+      --fg: #f8fafc; --muted: #94a3b8; --primary: #38bdf8; --primary-fg: #082f49;
+      --success: #4ade80; --warning: #fbbf24; --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9; --surface: #e2e8f0; --card: #ffffff; --border: #cbd5e1;
+        --fg: #0f172a; --muted: #475569; --primary: #0284c7; --primary-fg: #ffffff;
+        --success: #15803d; --warning: #b45309; --error: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--primary); }
+    h1 { margin: 4px 0; font-size: 26px; letter-spacing: -.01em; }
+    .sub { margin: 0; font-size: 14px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .count { font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .search-box { position: relative; flex: 1 1 320px; }
+    input[type="text"], select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 13.5px; }
+    select { width: auto; min-width: 155px; flex: 0 1 auto; }
+    .search-box input { padding-right: 34px; }
+    .clear-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; display: none; }
+    .btn { padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active-err { border-color: var(--error); color: var(--error); background: rgba(248,113,113,0.12); }
+    .btn.active-ok { border-color: var(--success); color: var(--success); background: rgba(74,222,128,0.12); }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-top: 12px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .pill.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: border-color .15s, transform .15s; }
+    .card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .visual-box { position: relative; height: 195px; background: #ffffff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 12px; }
+    .visual-box img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 4px; }
+    .modal .visual-box { height: 260px; }
+    .wall-mode .grid { grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .wall-mode .visual-box { height: 165px; padding: 8px; }
+    .wall-mode .desc, .wall-mode .tags, .wall-mode .card-foot, .wall-mode .visual-meta { display: none !important; }
+    .wall-mode .card-body { padding: 10px; }
+    .wall-mode .card h3 { font-size: 13.5px; }
+    .wall-mode .part { font-size: 11.5px; margin-bottom: 0; }
+    .visual-meta { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; }
+    .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(15,23,42,0.78); color: #f8fafc; border: 1px solid rgba(148,163,184,0.3); }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .brand { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--primary); }
+    .badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
+    .badge.crit { color: var(--error); border-color: var(--error); background: rgba(248,113,113,0.12); }
+    .badge.high { color: var(--warning); border-color: var(--warning); background: rgba(251,191,36,0.12); }
+    .badge.med { color: var(--primary); border-color: var(--primary); background: rgba(56,189,248,0.12); }
+    .badge.low { color: var(--muted); }
+    .card h3 { margin: 0 0 2px; font-size: 15.5px; }
+    .part { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .desc { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+    .tag { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); }
+    .card-foot { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .price { font-weight: 700; color: var(--success); }
+    .photo-link { font-size: 11.5px; font-weight: 600; color: var(--primary); text-decoration: none; padding: 4px 8px; border-radius: 6px; background: rgba(56,189,248,0.1); }
+    .photo-link:hover { background: rgba(56,189,248,0.2); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); z-index: 2; }
+    .modal-body { padding: 18px 20px 22px; font-size: 13.5px; }
+    .box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .tip { background: rgba(56,189,248,0.1); border: 1px solid var(--primary); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+    footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .client-safe .internal-only { display: none !important; }
+  </style>
+</head>
+<body class="client-safe">
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Cartridge &amp; Valve Encyclopedia</h1>
+      </div>
+      <div class="header-actions">
+        <button id="installAppBtn" type="button" class="btn primary" style="display:none;">📲 Install App</button>
+        <a href="./calculators.html" class="btn">📐 Field Calculators</a>
+        <button id="wallModeBtn" type="button" class="btn" title="Switch to compact photo wall-chart for fast visual matching">🖼️ Wall-Chart View</button>
+        <button id="clientSafeBtn" type="button" class="btn active-ok" title="Hide internal pricing when showing your screen to a client">👁️ Client-Safe Mode: ON</button>
+        <span id="resultCount" class="count">Loading...</span>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="row">
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="Search part # (1222, TA-10, RP46074, W-21X, FC9AC), brand, diameter (35mm), or symptom..." />
+          <button id="clearSearchBtn" class="clear-btn" type="button">✕</button>
+        </div>
+        <select id="categorySelect" aria-label="Category">
+          <option value="all">All Categories</option>
+          <option value="Tub / Shower">Tub / Shower</option>
+          <option value="Kitchen / Lav Faucet">Kitchen / Lav Faucet</option>
+          <option value="Roman Tub / Diverter">Roman Tub / Diverter</option>
+          <option value="Commercial Flushometer">Commercial Flushometer</option>
+          <option value="Mixing / Tempering Valve">Mixing / Tempering Valve</option>
+        </select>
+        <select id="valveTypeSelect" aria-label="Valve Type">
+          <option value="all">All Valve Types</option>
+          <option value="Pressure-Balance">Pressure-Balance</option>
+          <option value="Thermostatic">Thermostatic</option>
+          <option value="Ceramic Disc">Ceramic Disc</option>
+          <option value="Compression / Spindle">Compression / Spindle</option>
+          <option value="Ball Valve">Ball Valve</option>
+          <option value="Diaphragm Flushometer">Diaphragm Flushometer</option>
+          <option value="Master / POU Mixing">Master / POU Mixing</option>
+        </select>
+        <select id="stemTypeSelect" aria-label="Stem Type">
+          <option value="all">All Stem Types</option>
+          <option value="Spline / Broach">Spline / Broach</option>
+          <option value="Square / Lever">Square / Lever</option>
+          <option value="D-Stem / Flat">D-Stem / Flat</option>
+          <option value="Spindle / Compression">Spindle / Compression</option>
+          <option value="Diaphragm / Internal">Diaphragm / Internal</option>
+        </select>
+        <button id="crossoverToggle" class="btn" type="button">🔥 Crossover Culprits</button>
+      </div>
+      <div id="brandPills" class="pills"></div>
+    </section>
+
+    <main id="cardGrid" class="grid"></main>
+    <div id="emptyState" style="display:none;text-align:center;padding:44px;background:var(--card);border:1px solid var(--border);border-radius:14px;">
+      <p style="font-weight:700;margin:0 0 8px;">No cartridges match your current filters.</p>
+      <button id="resetAllBtn" class="btn primary" type="button">Reset All Filters</button>
+    </div>
+
+    <footer>
+      <span class="internal-only">Installed prices are directional 2026 Toronto/GTA flat-rate guides (CAD, +13% HST).</span>
+      <span>Drop real photos into <code>./images/&lt;id&gt;.jpg</code> to override technical diagrams automatically.</span>
+    </footer>
+  </div>
+
+  <div id="detailModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="modalBrand" class="eyebrow"></div>
+          <h2 id="modalTitle" style="margin:4px 0 0;font-size:20px;"></h2>
+        </div>
+        <button id="closeModalBtn" class="btn" type="button">Close ✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./cartridges.js"></script>
+  <script src="./videos.js"></script>
+  <script>
+    const CARTRIDGES = window.CARTRIDGES || [];
+    const state = { search: "", brand: "All", category: "all", valveType: "all", stemType: "all", crossoverOnly: false, clientSafe: true, wallMode: false };
+    const brands = ["All", ...Array.from(new Set(CARTRIDGES.map(c => c.brand)))];
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const categorySelect = document.getElementById("categorySelect");
+    const valveTypeSelect = document.getElementById("valveTypeSelect");
+    const stemTypeSelect = document.getElementById("stemTypeSelect");
+    const crossoverToggle = document.getElementById("crossoverToggle");
+    const wallModeBtn = document.getElementById("wallModeBtn");
+    const clientSafeBtn = document.getElementById("clientSafeBtn");
+    const brandPills = document.getElementById("brandPills");
+    const cardGrid = document.getElementById("cardGrid");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+    const detailModal = document.getElementById("detailModal");
+
+    function badgeHtml(r) {
+      if (r === "CRITICAL") return `<span class="badge crit">CRITICAL Crossover</span>`;
+      if (r === "HIGH") return `<span class="badge high">HIGH Crossover</span>`;
+      if (r === "MEDIUM") return `<span class="badge med">MED Crossover</span>`;
+      return `<span class="badge low">Low Crossover</span>`;
+    }
+
+    function crossoverReason(item) {
+      if (item.crossoverReason) return item.crossoverReason;
+      const vt = (item.valveType || "").toLowerCase();
+      const cat = (item.category || "").toLowerCase();
+      const nm = (item.name || "").toLowerCase();
+      const risk = (item.crossoverRisk || "LOW").toUpperCase();
+      if (cat.includes("flushometer") || vt.includes("diaphragm") || vt.includes("piston") || vt.includes("solenoid")) {
+        return "Cold-water only — no hot water connection, so hot-to-cold crossover cannot occur.";
+      }
+      if (vt.includes("thermostatic") || vt.includes("master")) {
+        return "Hot and cold supplies stay pressurized against internal check valves and a thermal mixing element. When scale or debris jams a check open, cold pushes into the hot riser continuously. Field test: shut the cold stop and check for backfeed or a warm cold line.";
+      }
+      if (vt.includes("pressure-balance") || vt.includes("pressure balance") || nm.includes("spool") || nm.includes("posi-temp") || nm.includes("temptrol") || nm.includes("rite-temp")) {
+        return "Shared internal balancing spool/piston or rubber grommets stay exposed to both hot and cold risers even when the handle is off. A stuck spool or worn seal lets higher-pressure cold bleed into the hot riser. Field test: shut the cold stop or feel if the cold pipe warms up with handle off.";
+      }
+      if (vt.includes("compression") || vt.includes("spindle") || nm.includes("two-handle") || nm.includes("2-handle")) {
+        return "Independent hot and cold stems seal separately at each seat — virtually no crossover risk (worn washers/seats drip out the spout instead).";
+      }
+      if (risk === "CRITICAL" || risk === "HIGH") {
+        return "Single-body mixing valve with shared internal port seals. Worn O-rings, grit, or a failed check-stop can allow cross-flow between hot and cold lines under uneven pressure.";
+      }
+      return "Ports are isolated when closed under normal operation; low crossover risk unless internal seals tear or a check valve is propped open by debris.";
+    }
+
+    function googleImagesUrl(item) {
+      return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.brand + " " + item.partNumber + " plumbing cartridge")}`;
+    }
+
+    function nobleSearchUrl(item) {
+      const cleanPart = item.partNumber.split("/")[0].split("(")[0].trim();
+      return `https://www.noble.ca/en/search?q=${encodeURIComponent(cleanPart)}`;
+    }
+
+    function videoMeta(item) {
+      if (item.videoUrl) return { url: item.videoUrl, title: "Verified Install Video", verified: true };
+      const map = window.CARTRIDGE_VIDEOS || {};
+      if (map[item.id] && map[item.id].url) return { ...map[item.id], verified: true };
+      return { url: videoSearchUrl(item), title: "Search YouTube", verified: false };
+    }
+
+    function videoSearchUrl(item) {
+      if (item.videoUrl) return item.videoUrl;
+      const cleanPart = item.partNumber.split("/")[0].split("(")[0].trim();
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(item.brand + " " + cleanPart + " cartridge replacement install")}`;
+    }
+
+    function estWholesaleCost(item) {
+      if (item.wholesaleCost) return item.wholesaleCost;
+      const vt = (item.valveType || "").toLowerCase();
+      const cat = (item.category || "").toLowerCase();
+      const br = (item.brand || "").toLowerCase();
+      const nm = (item.name || "").toLowerCase();
+      const luxury = /dornbracht|rohl|perrin|rubinet|brizo|aquabrass|hansa|franke|blanco/.test(br);
+      if (cat.includes("master mixing") || vt.includes("master") || /lawler|bradley|armstrong|rada|powers|leonard/.test(br)) {
+        return nm.includes("seal") || nm.includes("strainer") || nm.includes("check") ? "$75 – $150" : "$165 – $350+";
+      }
+      if (vt.includes("thermostatic")) {
+        return luxury ? "$140 – $280" : "$110 – $210";
+      }
+      if (cat.includes("flushometer") || /sloan|zurn|toto/.test(br) && (vt.includes("diaphragm") || vt.includes("piston") || vt.includes("solenoid") || vt.includes("flushometer"))) {
+        return vt.includes("solenoid") || nm.includes("ebv") || nm.includes("actuator") ? "$85 – $165" : "$25 – $75";
+      }
+      if (vt.includes("pressure-balance") || vt.includes("pressure balance")) {
+        return luxury ? "$85 – $155" : "$50 – $105";
+      }
+      if (vt.includes("metering") || vt.includes("self-closing")) {
+        return "$45 – $95";
+      }
+      return luxury ? "$60 – $130" : "$25 – $65";
+    }
+
+    function estRetailCost(item) {
+      if (item.retailCost) return item.retailCost;
+      const ws = estWholesaleCost(item);
+      const nums = ws.match(/\d+/g);
+      if (!nums || nums.length < 2) return ws;
+      const round5 = (n) => Math.round(n / 5) * 5;
+      const lo = round5(Number(nums[0]) * 1.65);
+      const hi = round5(Number(nums[1]) * 1.65);
+      return `$${lo} – $${hi}${ws.includes("+") ? "+" : ""}`;
+    }
+
+    function svgDiagram(item) {
+      const t = item.valveType;
+      if (t === "Diaphragm Flushometer") {
+        return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+          <circle cx="60" cy="50" r="34" stroke="#38bdf8" stroke-width="2.5" fill="rgba(56,189,248,0.08)"/>
+          <circle cx="60" cy="50" r="18" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="60" cy="50" r="7" fill="#38bdf8"/>
+          <rect x="55" y="10" width="10" height="10" rx="2" fill="#94a3b8"/>
+        </svg>`;
+      }
+      if (t === "Thermostatic" || t === "Master / POU Mixing") {
+        return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+          <rect x="48" y="10" width="24" height="16" rx="2" stroke="#fbbf24" stroke-width="2" fill="rgba(251,191,36,0.15)"/>
+          <rect x="40" y="26" width="40" height="26" rx="3" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.1)"/>
+          <rect x="44" y="52" width="32" height="32" rx="3" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="40" y1="36" x2="80" y2="36" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="40" y1="44" x2="80" y2="44" stroke="#38bdf8" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (t === "Ceramic Disc") {
+        return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+          <rect x="54" y="10" width="12" height="22" rx="2" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.18)"/>
+          <rect x="34" y="32" width="52" height="44" rx="5" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.08)"/>
+          <circle cx="48" cy="80" r="4" fill="#94a3b8"/><circle cx="72" cy="80" r="4" fill="#94a3b8"/>
+          <line x1="34" y1="62" x2="86" y2="62" stroke="#94a3b8" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (t === "Compression / Spindle") {
+        return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+          <rect x="54" y="8" width="12" height="18" rx="1" stroke="#fbbf24" stroke-width="2" fill="rgba(251,191,36,0.15)"/>
+          <polygon points="44,26 76,26 72,38 48,38" stroke="#fbbf24" stroke-width="2" fill="rgba(251,191,36,0.1)"/>
+          <rect x="49" y="38" width="22" height="38" rx="2" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="46" y="76" width="28" height="8" rx="2" fill="#38bdf8"/>
+        </svg>`;
+      }
+      if (t === "Ball Valve") {
+        return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+          <rect x="56" y="10" width="8" height="22" rx="2" fill="#94a3b8"/>
+          <circle cx="60" cy="54" r="26" stroke="#38bdf8" stroke-width="2.5" fill="rgba(56,189,248,0.1)"/>
+          <circle cx="50" cy="58" r="5" fill="#0f172a" stroke="#94a3b8"/><circle cx="70" cy="58" r="5" fill="#0f172a" stroke="#94a3b8"/>
+        </svg>`;
+      }
+      // Pressure-Balance default
+      return `<svg width="120" height="100" viewBox="0 0 120 100" fill="none">
+        <rect x="53" y="10" width="14" height="18" rx="2" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.15)"/>
+        <rect x="38" y="28" width="44" height="52" rx="6" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.08)"/>
+        <rect x="33" y="42" width="6" height="18" rx="2" fill="#f87171"/>
+        <rect x="81" y="42" width="6" height="18" rx="2" fill="#38bdf8"/>
+        <line x1="46" y1="54" x2="74" y2="54" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      </svg>`;
+    }
+
+    function visualHtml(item) {
+      return `
+        <div class="visual-box">
+          <img src="./images/${item.id}.jpg" alt="${item.brand} ${item.partNumber}" style="display:none;" onload="this.style.display='block';this.nextElementSibling.style.display='none';" onerror="this.remove();" />
+          <div>${svgDiagram(item)}</div>
+          <div class="visual-meta">
+            <span class="chip">${item.valveType}</span>
+            <span class="chip">${item.diameter} · ${item.stemType.split(" ")[0]}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPills() {
+      brandPills.innerHTML = brands.map(b => `<button type="button" data-b="${b}" class="pill ${state.brand === b ? 'active' : ''}">${b}</button>`).join("");
+      brandPills.querySelectorAll("button").forEach(btn => btn.onclick = () => { state.brand = btn.dataset.b; renderPills(); renderCards(); });
+    }
+
+    function openModal(item) {
+      document.getElementById("modalBrand").textContent = `${item.brand} · ${item.category} · ${item.valveType}`;
+      document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalBody").innerHTML = `
+        <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;">
+          ${visualHtml(item)}
+        </div>
+
+        <div class="box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);">OEM Part Number(s)</div>
+            <div class="part" style="font-size:15px;color:var(--fg);margin:2px 0 0;font-weight:700;">${item.partNumber}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            ${badgeHtml(item.crossoverRisk)}
+            <button id="copyBtn" class="btn primary" type="button">📋 Copy Part #</button>
+            <a class="btn" href="${googleImagesUrl(item)}" target="_blank" rel="noopener">📷 Real Photos</a>
+            ${(() => { const vm = videoMeta(item); return vm.verified ? `<a class="btn active-ok" href="${vm.url}" target="_blank" rel="noopener" title="${(vm.title || "").replace(/"/g, "&quot;")}">▶️ Watch Video</a>` : `<a class="btn" href="${vm.url}" target="_blank" rel="noopener" title="No exact part-match video found yet — opens targeted YouTube search">🔎 Video Search</a>`; })()}
+            <a class="btn internal-only" href="${nobleSearchUrl(item)}" target="_blank" rel="noopener">🛒 Search Noble</a>
+          </div>
+        </div>
+
+        <div class="spec-grid">
+          <div class="box" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Diameter / Stem</div><div style="margin-top:3px;font-weight:600;">${item.diameter} · ${item.stemType}</div></div>
+          <div class="box" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Retention</div><div style="margin-top:3px;font-weight:600;">${item.retention}</div></div>
+          <div class="box" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">GTA Prevalence</div><div style="margin-top:3px;font-weight:600;">${item.gtaPrevalence}</div></div>
+          <div class="box internal-only" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Wholesale (Your Cost)</div><div style="margin-top:3px;font-size:15px;font-weight:700;color:var(--error);">${estWholesaleCost(item)}</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">Verify live net at Noble / Wolseley</div></div>
+          <div class="box internal-only" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Retail (Part Only)</div><div style="margin-top:3px;font-size:15px;font-weight:700;color:var(--primary);">${estRetailCost(item)}</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">Est. counter / MSRP</div></div>
+          <div class="box internal-only" style="margin:0;"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Suggested Installed (+HST)</div><div class="price" style="margin-top:3px;font-size:15px;color:var(--success);">${item.gtaPrice}</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px;">GTA market service avg</div></div>
+        </div>
+
+        <p><strong>Visual ID Clues:</strong> ${item.visualClues}</p>
+        <p><strong>Common Symptoms:</strong> ${item.symptoms.join(" · ")}</p>
+        <p><strong>Required Tools:</strong> ${item.tools}</p>
+        <div class="box" style="border-left:3px solid ${(item.crossoverRisk === "CRITICAL" || item.crossoverRisk === "HIGH") ? "var(--error)" : "var(--primary)"};">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:${(item.crossoverRisk === "CRITICAL" || item.crossoverRisk === "HIGH") ? "var(--error)" : "var(--primary)"};margin-bottom:4px;">Why Crossover Risk Is ${item.crossoverRisk}</div>
+          <div>${crossoverReason(item)}</div>
+        </div>
+        <div class="tip"><div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--primary);margin-bottom:4px;">Master Plumber Field Tip</div>${item.proTips}</div>
+      `;
+      document.getElementById("copyBtn").onclick = (e) => {
+        if (navigator.clipboard) navigator.clipboard.writeText(`${item.brand} ${item.partNumber}`);
+        e.currentTarget.textContent = "✓ Copied!";
+        setTimeout(() => e.currentTarget.textContent = "📋 Copy Part #", 1400);
+      };
+      detailModal.classList.add("open");
+    }
+
+    function renderCards() {
+      const q = state.search.trim().toLowerCase();
+      const items = CARTRIDGES.filter(c => {
+        if (state.brand !== "All" && c.brand !== state.brand) return false;
+        if (state.category !== "all" && c.category !== state.category) return false;
+        if (state.valveType !== "all" && c.valveType !== state.valveType) return false;
+        if (state.stemType !== "all" && c.stemType !== state.stemType) return false;
+        if (state.crossoverOnly && !(c.crossoverRisk === "CRITICAL" || c.crossoverRisk === "HIGH")) return false;
+        if (!q) return true;
+        const hay = [c.brand, c.name, c.partNumber, c.category, c.valveType, c.stemType, c.diameter, c.gtaPrevalence, c.visualClues, c.tools, c.proTips, ...c.symptoms].join(" ").toLowerCase();
+        return q.split(/\s+/).every(t => hay.includes(t));
+      });
+
+      resultCount.textContent = `${items.length} of ${CARTRIDGES.length} cartridges`;
+      emptyState.style.display = items.length ? "none" : "block";
+
+      cardGrid.innerHTML = items.map(c => `
+        <article class="card" data-id="${c.id}">
+          ${visualHtml(c)}
+          <div class="card-body">
+            <div class="card-top"><span class="brand">${c.brand}</span>${badgeHtml(c.crossoverRisk)}</div>
+            <h3>${c.name}</h3>
+            <div class="part">${c.partNumber}</div>
+            <p class="desc">${c.visualClues}</p>
+            <div class="tags">${c.symptoms.slice(0,2).map(s => `<span class="tag">${s}</span>`).join("")}</div>
+          </div>
+          <div class="card-foot">
+            <span class="internal-only" style="display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:700;line-height:1.25;">
+              <span style="color:var(--error);">Wholesale: ${estWholesaleCost(c)}</span>
+              <span style="color:var(--primary);">Retail: ${estRetailCost(c)}</span>
+              <span style="color:var(--success);">Installed: ${c.gtaPrice}</span>
+            </span>
+            <span style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+              <a class="photo-link" href="${googleImagesUrl(c)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">📷 Photos</a>
+              <span style="color:var(--primary);font-weight:600;">Specs →</span>
+            </span>
+          </div>
+        </article>
+      `).join("");
+
+      cardGrid.querySelectorAll(".card").forEach(el => el.onclick = () => openModal(CARTRIDGES.find(x => x.id === el.dataset.id)));
+    }
+
+    searchInput.oninput = () => { state.search = searchInput.value; clearSearchBtn.style.display = state.search ? "block" : "none"; renderCards(); };
+    clearSearchBtn.onclick = () => { searchInput.value = ""; state.search = ""; clearSearchBtn.style.display = "none"; renderCards(); searchInput.focus(); };
+    categorySelect.onchange = () => { state.category = categorySelect.value; renderCards(); };
+    valveTypeSelect.onchange = () => { state.valveType = valveTypeSelect.value; renderCards(); };
+    stemTypeSelect.onchange = () => { state.stemType = stemTypeSelect.value; renderCards(); };
+    crossoverToggle.onclick = () => { state.crossoverOnly = !state.crossoverOnly; crossoverToggle.classList.toggle("active-err", state.crossoverOnly); renderCards(); };
+    wallModeBtn.onclick = () => {
+      state.wallMode = !state.wallMode;
+      document.body.classList.toggle("wall-mode", state.wallMode);
+      wallModeBtn.classList.toggle("primary", state.wallMode);
+      wallModeBtn.textContent = state.wallMode ? "📋 Detailed Cards" : "🖼️ Wall-Chart View";
+    };
+    const CLIENT_SAFE_PIN = "1234";
+    clientSafeBtn.onclick = () => {
+      if (state.clientSafe) {
+        const entered = window.prompt("Enter code to turn off Client-Safe Mode:");
+        if (entered === null) return;
+        if (entered.trim() !== CLIENT_SAFE_PIN) {
+          window.alert("Incorrect code.");
+          return;
+        }
+      }
+      state.clientSafe = !state.clientSafe;
+      document.body.classList.toggle("client-safe", state.clientSafe);
+      clientSafeBtn.classList.toggle("active-ok", state.clientSafe);
+      clientSafeBtn.textContent = state.clientSafe ? "👁️ Client-Safe Mode: ON" : "👁️ Client-Safe Mode: OFF";
+    };
+    document.getElementById("resetAllBtn").onclick = () => {
+      state.search = ""; state.brand = "All"; state.category = "all"; state.valveType = "all"; state.stemType = "all"; state.crossoverOnly = false;
+      searchInput.value = ""; clearSearchBtn.style.display = "none";
+      categorySelect.value = "all"; valveTypeSelect.value = "all"; stemTypeSelect.value = "all";
+      crossoverToggle.classList.remove("active-err");
+      renderPills(); renderCards();
+    };
+    document.getElementById("closeModalBtn").onclick = () => detailModal.classList.remove("open");
+    detailModal.onclick = (e) => { if (e.target === detailModal) detailModal.classList.remove("open"); };
+    document.onkeydown = (e) => { if (e.key === "Escape") detailModal.classList.remove("open"); };
+
+    renderPills();
+    renderCards();
+
+    // PWA offline service worker + Android Install App prompt
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) installAppBtn.style.display = "inline-flex";
+    });
+    if (installAppBtn) {
+      installAppBtn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installAppBtn.style.display = "none";
+      };
+    }
+    window.addEventListener("appinstalled", () => {
+      if (installAppBtn) installAppBtn.style.display = "none";
+    });
+  </script>
+</body>
+</html>
